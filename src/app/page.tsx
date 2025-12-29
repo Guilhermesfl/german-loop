@@ -19,11 +19,11 @@ export default function Home() {
           German Loop
         </p>
         <h1 className="text-4xl font-semibold leading-tight text-slate-50 sm:text-5xl">
-          Practice German cases and articles in quick, focused loops.
+          Practice German quick focused loops.
         </h1>
         <p className="max-w-2xl text-lg text-slate-200/80">
           Pick a topic, set a level, and generate a fast drill session. Designed for
-          mobile breaks with immediate feedback and explanations.
+          daily breaks with immediate feedback and explanations.
         </p>
       </header>
 
@@ -84,7 +84,7 @@ export default function Home() {
 
           <button
             type="submit"
-            className="mt-2 inline-flex h-11 items-center justify-center rounded-lg bg-emerald-400 px-4 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring focus-visible:ring-emerald-200"
+            className="mt-2 inline-flex h-11 cursor-pointer items-center justify-center rounded-lg bg-emerald-400 px-4 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring focus-visible:ring-emerald-200"
           >
             Generate and start
           </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { createLocalStorageAdapter } from "@/lib/storage/indexedDbAdapter";
 
 export type Consent = "unknown" | "granted" | "denied";
@@ -14,22 +14,34 @@ const ConsentContext = createContext<ConsentContextValue | undefined>(undefined)
 
 export function ConsentProvider({ children }: { children: React.ReactNode }) {
   const adapter = useMemo(() => createLocalStorageAdapter(), []);
-  const [consent, setConsent] = useState<Consent>(() => {
-    if (typeof window === "undefined") return "unknown";
-    return adapter.getConsent() ?? "unknown";
-  });
+  const [consent, setConsent] = useState<Consent>("unknown");
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // Mark component as hydrated on first client render
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  // Load consent from storage after hydration
+  useEffect(() => {
+    if (!isHydrated) return;
+    const stored = adapter.getConsent();
+    if (stored) {
+      setConsent(stored);
+    }
+  }, [isHydrated, adapter]);
 
   const handleSet = (value: Consent) => {
-    setConsent(value);
     if (value === "granted" || value === "denied") {
       adapter.saveConsent(value);
     }
+    setConsent(value);
   };
 
   return (
     <ConsentContext.Provider value={{ consent, setConsent: handleSet }}>
       {children}
-      {consent === "unknown" && <ConsentBanner onDecision={handleSet} />}
+      {isHydrated && consent === "unknown" && <ConsentBanner onDecision={handleSet} />}
     </ConsentContext.Provider>
   );
 }
@@ -56,14 +68,14 @@ function ConsentBanner({ onDecision }: BannerProps) {
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className="rounded-lg bg-emerald-400 px-3 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring focus-visible:ring-emerald-200"
+          className="cursor-pointer rounded-lg bg-emerald-400 px-3 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring focus-visible:ring-emerald-200"
           onClick={() => onDecision("granted")}
         >
           Allow
         </button>
         <button
           type="button"
-          className="rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold text-white hover:border-white/30 focus-visible:outline-none focus-visible:ring focus-visible:ring-white/30"
+          className="cursor-pointer rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold text-white hover:border-white/30 focus-visible:outline-none focus-visible:ring focus-visible:ring-white/30"
           onClick={() => onDecision("denied")}
         >
           Deny

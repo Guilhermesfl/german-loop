@@ -41,13 +41,17 @@ export function SessionView({ questions, topic, level, onRestart }: SessionViewP
   };
 
   const goNext = () => {
-    setCurrentIndex((idx) => Math.min(idx + 1, questions.length - 1));
+    if (currentIndex < questions.length - 1) {
+      setCurrentIndex((idx) => idx + 1);
+    }
   };
 
   const handleRestart = () => {
     setCurrentIndex(0);
     setAnswers([]);
-    onRestart?.();
+    if (onRestart) {
+      onRestart();
+    }
   };
 
   if (!questions.length) {
@@ -98,7 +102,7 @@ export function SessionView({ questions, topic, level, onRestart }: SessionViewP
       </div>
 
       {currentQuestion && (
-        <DrillCard question={currentQuestion} onAnswered={handleAnswered} />
+        <DrillCard key={currentQuestion.id} question={currentQuestion} onAnswered={handleAnswered} />
       )}
 
       <SessionControls

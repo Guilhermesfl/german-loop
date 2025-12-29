@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "German Loop",
-  description: "Practice German cases and nouns with a fast, focused loop",
+  description: "Practice German in a fast, focused loop",
 };
 
 export default function RootLayout({
